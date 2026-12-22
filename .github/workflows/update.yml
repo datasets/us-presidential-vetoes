@@ -9,7 +9,7 @@
 name: update
 on:
   schedule:
-    - cron: "17 11 2 * *"   # monthly, 2nd 11:17 UTC; the House adds vetoes as they happen
+    - cron: "17 11 2 * *"   # monthly, 2nd 11:17 UTC; the House revises its table about once a year
   workflow_dispatch:
 permissions:
   contents: write

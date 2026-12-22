@@ -1,7 +1,7 @@
 {
   "name": "us-presidential-vetoes",
   "title": "US Presidential Vetoes by President",
-  "description": "Franklin Roosevelt vetoed 635 bills, more than any other US president; the five presidents since 1993 have vetoed 86 between them. Regular vetoes, pocket vetoes and overrides for every president since 1789.",
+  "description": "Franklin Roosevelt vetoed 635 bills, more than any other US president; the five presidents since 1993 have vetoed 87 between them. Regular vetoes, pocket vetoes and overrides for every president since 1789.",
   "keywords": [
     "presidential vetoes",
     "vetoes by president",
@@ -21,6 +21,10 @@
     {
       "title": "US House of Representatives, History, Art & Archives: Presidential Vetoes",
       "path": "https://history.house.gov/Institution/Presidential-Vetoes/Presidential-Vetoes/"
+    },
+    {
+      "title": "The American Presidency Project: Presidential Vetoes (veto of 16 December 2026)",
+      "path": "https://www.presidency.ucsb.edu/statistics/data/presidential-vetoes"
     }
   ],
   "upkeep": {
@@ -107,7 +111,7 @@
   "views": [
     {
       "name": "per-year",
-      "title": "In his first term Grover Cleveland vetoed 100 bills a year; presidents since 1993 have averaged fewer than three",
+      "title": "In his first term Grover Cleveland vetoed 100 bills a year; presidents since 1993 have together averaged fewer than three",
       "description": "Vetoes per year in office for every US president since 1789. The width of each bar is the time they served.",
       "resources": [
         "vetoes-by-president"
@@ -191,10 +195,10 @@
           {
             "transform": [
               {
-                "filter": "indexof(['1885-03-04','1933-03-04','1945-04-12','1974-08-09'], isDate(datum.took_office) ? utcFormat(datum.took_office, '%Y-%m-%d') : datum.took_office) >= 0"
+                "filter": "indexof(['1885-03-04','1893-03-04','1933-03-04','1945-04-12','1974-08-09'], isDate(datum.took_office) ? utcFormat(datum.took_office, '%Y-%m-%d') : datum.took_office) >= 0"
               },
               {
-                "calculate": "{'22':'Grover Cleveland, first term: 104','32':'Franklin D. Roosevelt: 52','33':'Harry Truman: 32','38':'Gerald Ford: 27'}[toString(datum.number)]",
+                "calculate": "{'22':'Grover Cleveland, first term: 104','24':'Second term: 43','32':'Franklin D. Roosevelt: 52','33':'Harry Truman: 32','38':'Gerald Ford: 27'}[toString(datum.number)]",
                 "as": "t"
               }
             ],

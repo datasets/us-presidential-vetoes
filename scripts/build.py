@@ -20,6 +20,12 @@ Arthur 1881-09-19|Cleveland 1885-03-04|Harrison 1889-03-04|Cleveland 1893-03-04|
 Taft 1909-03-04|Wilson 1913-03-04|Harding 1921-03-04|Coolidge 1923-08-02|Hoover 1929-03-04|Roosevelt 1933-03-04|Truman 1945-04-12
 Eisenhower 1953-01-20|Kennedy 1961-01-20|Johnson 1963-11-22|Nixon 1969-01-20|Ford 1974-08-09|Carter 1977-01-20|Reagan 1981-01-20
 Bush 1989-01-20|Clinton 1993-01-20|Bush 2001-01-20|Obama 2009-01-20|Trump 2017-01-20|Biden 2021-01-20|Trump 2025-01-20"""
+# The House updates its table about once a year. Vetoes it does not list yet go here, for the sitting president only:
+# (regular, pocket, overridden) including the missing ones, with the source. Once the House's own count reaches
+# this many vetoes the House figures are used and this entry can go.
+# 16 Dec 2026: H.R. 185 vetoed; overridden 17 Dec. American Presidency Project, data through 17 December 2026:
+# https://www.presidency.ucsb.edu/statistics/data/presidential-vetoes
+NEWER = {"number": 47, "counts": (3, 0, 1)}
 HEAD = ["Congresses", "President", "Regular Vetoes", "Pocket Vetoes", "Total Vetoes", "Vetoes Overridden"]
 
 
@@ -48,24 +54,28 @@ def main():
     assert len(body) == len(terms), f"{len(body)} presidencies on the page, {len(terms)} known: add the new president to TERMS"
     # The sitting president's rate runs to the start of the current month
     as_of = datetime.date.today().replace(day=1)
-    out = []
+    out, added = [], [0, 0, 0, 0]
     for i, ((congresses, name, *counts), (surname, start)) in enumerate(zip(body, terms)):
         name = re.sub(r"\d+$", "", name).strip()  # footnote number
         assert surname in name, (surname, name)
         regular, pocket, both, overridden = map(num, counts)
+        if NEWER["number"] == i + 1 and sum(NEWER["counts"][:2]) > both:
+            new = (NEWER["counts"][0], NEWER["counts"][1], sum(NEWER["counts"][:2]), NEWER["counts"][2])
+            added = [n - o for n, o in zip(new, (regular, pocket, both, overridden))]
+            regular, pocket, both, overridden = new
         assert regular + pocket == both and overridden <= regular, (name, counts)
         end = terms[i + 1][1] if i + 1 < len(terms) else ""
         days = (datetime.date.fromisoformat(end) if end else as_of) - datetime.date.fromisoformat(start)
         out.append({"number": i + 1, "president": name, "took_office": start, "left_office": end,
                     "congresses": re.sub(r"\s*[–-]\s*", "-", congresses).replace("90st", "90th"), "regular_vetoes": regular, "pocket_vetoes": pocket,
                     "total_vetoes": both, "overridden": overridden, "vetoes_per_year": f"{both / (days.days / 365.25):.1f}"})
-    for col, t in zip(("regular_vetoes", "pocket_vetoes", "total_vetoes", "overridden"), total[2:]):
-        assert sum(r[col] for r in out) == num(t), (col, t)
+    for col, t, extra in zip(("regular_vetoes", "pocket_vetoes", "total_vetoes", "overridden"), total[2:], added):
+        assert sum(r[col] for r in out) == num(t) + extra, (col, t)
     with open(ROOT / "data" / "vetoes-by-president.csv", "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(out[0]), lineterminator="\n")
         w.writeheader()
         w.writerows(out)
-    print(f"{len(out)} presidencies, {num(total[4])} vetoes, {num(total[5])} overridden")
+    print(f"{len(out)} presidencies, {sum(r['total_vetoes'] for r in out)} vetoes, {sum(r['overridden'] for r in out)} overridden")
 
 
 if __name__ == "__main__":
