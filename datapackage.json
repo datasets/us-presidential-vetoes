@@ -1,0 +1,226 @@
+{
+  "name": "us-presidential-vetoes",
+  "title": "US Presidential Vetoes by President",
+  "description": "Franklin Roosevelt vetoed 635 bills, more than any other US president; the five presidents since 1993 have vetoed 86 between them. Regular vetoes, pocket vetoes and overrides for every president since 1789.",
+  "keywords": [
+    "presidential vetoes",
+    "vetoes by president",
+    "how many vetoes has trump issued",
+    "veto overrides",
+    "pocket veto list",
+    "most vetoes by a president"
+  ],
+  "licenses": [
+    {
+      "name": "US-PD",
+      "title": "US federal government work, public domain in the US",
+      "path": "https://www.copyright.gov/title17/92chap1.html#105"
+    }
+  ],
+  "sources": [
+    {
+      "title": "US House of Representatives, History, Art & Archives: Presidential Vetoes",
+      "path": "https://history.house.gov/Institution/Presidential-Vetoes/Presidential-Vetoes/"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "monthly",
+    "maxLagDays": 400,
+    "workflow": ".github/workflows/update.yml",
+    "gate": {
+      "resources": {
+        "vetoes-by-president": {
+          "key": "number",
+          "maxKeyLoss": 0
+        }
+      }
+    }
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "vetoes-by-president",
+      "path": "data/vetoes-by-president.csv",
+      "title": "Vetoes by president, 1789 to today",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "number"
+        ],
+        "fields": [
+          {
+            "name": "number",
+            "type": "integer",
+            "description": "Order of the presidency. Grover Cleveland (22, 24) and Donald Trump (45, 47) each have two."
+          },
+          {
+            "name": "president",
+            "type": "string",
+            "description": "President's name."
+          },
+          {
+            "name": "took_office",
+            "type": "date",
+            "description": "Date the president took office. Added by DataHub."
+          },
+          {
+            "name": "left_office",
+            "type": "date",
+            "description": "Date the president left office; blank for the sitting president. Added by DataHub."
+          },
+          {
+            "name": "congresses",
+            "type": "string",
+            "description": "Congresses that sat during the presidency."
+          },
+          {
+            "name": "regular_vetoes",
+            "type": "integer",
+            "description": "Bills returned to Congress unsigned. Only these can be overridden."
+          },
+          {
+            "name": "pocket_vetoes",
+            "type": "integer",
+            "description": "Bills that lapsed because the president left them unsigned after Congress adjourned."
+          },
+          {
+            "name": "total_vetoes",
+            "type": "integer",
+            "description": "Regular plus pocket vetoes."
+          },
+          {
+            "name": "overridden",
+            "type": "integer",
+            "description": "Vetoes overturned by a two-thirds vote in both houses."
+          },
+          {
+            "name": "vetoes_per_year",
+            "type": "number",
+            "description": "Total vetoes divided by years in office; for the sitting president, up to the start of the month of the last update. Calculated by DataHub."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "per-year",
+      "title": "In his first term Grover Cleveland vetoed 100 bills a year; presidents since 1993 have averaged fewer than three",
+      "description": "Vetoes per year in office for every US president since 1789. The width of each bar is the time they served.",
+      "resources": [
+        "vetoes-by-president"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 340,
+        "transform": [
+          {
+            "calculate": "utcyear(toDate(datum.took_office)) + utcmonth(toDate(datum.took_office))/12",
+            "as": "a"
+          },
+          {
+            "calculate": "isValid(datum.left_office) && datum.left_office !== '' ? toNumber(utcyear(toDate(datum.left_office))) + utcmonth(toDate(datum.left_office))/12 : utcyear(now()) + utcmonth(now())/12",
+            "as": "b"
+          },
+          {
+            "calculate": "toNumber(datum.vetoes_per_year)",
+            "as": "v"
+          },
+          {
+            "calculate": "toNumber(datum.total_vetoes)",
+            "as": "n"
+          }
+        ],
+        "layer": [
+          {
+            "mark": {
+              "type": "rect",
+              "stroke": "white",
+              "strokeWidth": 0.7,
+              "color": "#111827"
+            },
+            "encoding": {
+              "x": {
+                "field": "a",
+                "type": "quantitative",
+                "scale": {
+                  "domainMin": 1789,
+                  "nice": false
+                },
+                "axis": {
+                  "title": null,
+                  "format": "d",
+                  "grid": false,
+                  "tickCount": 9
+                }
+              },
+              "x2": {
+                "field": "b"
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative",
+                "axis": {
+                  "title": "Vetoes per year in office"
+                }
+              },
+              "y2": {
+                "datum": 0
+              },
+              "tooltip": [
+                {
+                  "field": "president",
+                  "title": "President"
+                },
+                {
+                  "field": "n",
+                  "type": "quantitative",
+                  "title": "Vetoes"
+                },
+                {
+                  "field": "v",
+                  "type": "quantitative",
+                  "title": "Per year in office"
+                }
+              ]
+            }
+          },
+          {
+            "transform": [
+              {
+                "filter": "indexof(['1885-03-04','1933-03-04','1945-04-12','1974-08-09'], isDate(datum.took_office) ? utcFormat(datum.took_office, '%Y-%m-%d') : datum.took_office) >= 0"
+              },
+              {
+                "calculate": "{'22':'Grover Cleveland, first term: 104','32':'Franklin D. Roosevelt: 52','33':'Harry Truman: 32','38':'Gerald Ford: 27'}[toString(datum.number)]",
+                "as": "t"
+              }
+            ],
+            "mark": {
+              "type": "text",
+              "align": "left",
+              "dy": -8,
+              "fontSize": 12,
+              "color": "#374151"
+            },
+            "encoding": {
+              "x": {
+                "field": "a",
+                "type": "quantitative"
+              },
+              "y": {
+                "field": "v",
+                "type": "quantitative"
+              },
+              "text": {
+                "field": "t"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}
