@@ -198,14 +198,16 @@
                 "filter": "indexof(['1885-03-04','1893-03-04','1933-03-04','1945-04-12','1974-08-09'], isDate(datum.took_office) ? utcFormat(datum.took_office, '%Y-%m-%d') : datum.took_office) >= 0"
               },
               {
-                "calculate": "{'22':'Grover Cleveland, first term: 104','24':'Second term: 43','32':'Franklin D. Roosevelt: 52','33':'Harry Truman: 32','38':'Gerald Ford: 27'}[toString(datum.number)]",
+                "calculate": "{'22':'Grover Cleveland, first term: 104','24':['Second','term: 43'],'32':'F. D. Roosevelt: 52','33':'Truman: 32','38':'Ford: 27'}[toString(datum.number)]",
                 "as": "t"
               }
             ],
             "mark": {
               "type": "text",
               "align": "left",
-              "dy": -8,
+              "dy": {
+                "expr": "toString(datum.number) === '24' ? -23 : -8"
+              },
               "fontSize": 12,
               "color": "#374151"
             },
